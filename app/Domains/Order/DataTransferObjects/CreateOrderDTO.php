@@ -12,6 +12,7 @@ class CreateOrderDTO
         public readonly ?float  $dropoffLatitude = null,
         public readonly ?float  $dropoffLongitude = null,
         public readonly ?string $dropoffLocation = null,
+        public readonly ?string $ip,
     )
     {
     }
@@ -29,6 +30,7 @@ class CreateOrderDTO
             'dropoffLatitude'  => $this->dropoffLatitude,
             'dropoffLongitude' => $this->dropoffLongitude,
             'dropoffLocation'  => $this->dropoffLocation,
+            'ip'               => $this->ip,
             'orderStatus'      => 'pending',
         ];
     }

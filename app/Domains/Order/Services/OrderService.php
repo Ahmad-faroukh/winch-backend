@@ -32,6 +32,7 @@ class OrderService implements OrderContract
             'dropoffLatitude'  => $data->dropoffLatitude ?? null,
             'dropoffLongitude' => $data->dropoffLongitude ?? null,
             'dropoffLocation'  => $data->dropoffLocation ?? null,
+            'ip'               => $data->ip,
             'orderStatus'      => 'pending',
         ]);
     }

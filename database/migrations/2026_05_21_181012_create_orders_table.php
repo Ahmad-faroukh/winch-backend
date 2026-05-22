@@ -22,6 +22,7 @@ return new class extends Migration
             $table->float('dropoffLongitude')->nullable();
             $table->string('dropoffLocation')->nullable();
             $table->string('orderStatus')->index();
+            $table->string('ip');
             $table->timestamps();
         });
     }

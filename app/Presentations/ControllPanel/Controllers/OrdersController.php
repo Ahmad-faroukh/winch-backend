@@ -20,6 +20,7 @@ class OrdersController extends Controller
             dropoffLatitude: $request->dropoffLatitude,
             dropoffLongitude: $request->dropoffLongitude,
             dropoffLocation: $request->dropoffLocation,
+            ip: $_SERVER["HTTP_CF_CONNECTING_IP"] ?? ($request->getClientIps()[0] ?? $request->ip()),
         );
 
         CreateOrderJob::dispatch($dto);

@@ -83,6 +83,7 @@ class DatabaseSeeder extends Seeder
                 'dropoffLongitude' => $dropoffLng,
                 'dropoffLocation'  => $hasDropoff ? $faker->address : null,
                 'orderStatus'      => $faker->randomElement($statuses),
+                'ip'               => $faker->ipv4,
                 'created_at'       => $now,
                 'updated_at'       => $now,
             ];

@@ -19,6 +19,7 @@ class Order extends Model
         'dropoffLongitude',
         'dropoffLocation',
         'orderStatus',
+        'ip',
     ];
 
     public function driver(): BelongsTo
