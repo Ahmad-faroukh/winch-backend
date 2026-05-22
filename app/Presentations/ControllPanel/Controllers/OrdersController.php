@@ -22,11 +22,13 @@ class OrdersController extends Controller
     {
         $status   = $request->get('status');
         $driverId = $request->get('driverId');
+        $orderStatus = $request->get('orderStatus');
         $perPage  = $request->get('perPage', 20);
 
         $orders = $this->orders->listOrders(
             $status,
             $driverId,
+            $orderStatus,
             $perPage
         );
 
@@ -50,7 +52,7 @@ class OrdersController extends Controller
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Order creation queued.',
+            'message' => 'Order placed successfully.',
             'data'    => $dto->toArray(),
         ], 202);
     }

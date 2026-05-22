@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
 
         $numClients = 10;
         $numDrivers = 5;
-        $numOrders  = 30;
+        $numOrders  = 100;
 
         $clients = [];
         $now     = now();
@@ -73,9 +73,15 @@ class DatabaseSeeder extends Seeder
             $pickupLng  = (float)$faker->longitude;
             $dropoffLat = (float)$faker->latitude;
             $dropoffLng = (float)$faker->longitude;
+            $status     = $faker->randomElement($statuses);
+            if ($status != 'pending') {
+                $driverId = $faker->randomElement($driverIds);
+            } else {
+                $driverId = null;
+            }
 
             $orders[] = [
-                'driver_id'        => $faker->randomElement($driverIds),
+                'driver_id'        => $driverId,
                 'client_id'        => $faker->randomElement($clientIds),
                 'pickupLatitude'   => $pickupLat,
                 'pickupLongitude'  => $pickupLng,
@@ -83,7 +89,7 @@ class DatabaseSeeder extends Seeder
                 'dropoffLatitude'  => $dropoffLat,
                 'dropoffLongitude' => $dropoffLng,
                 'dropoffLocation'  => $faker->address,
-                'orderStatus'      => $faker->randomElement($statuses),
+                'orderStatus'      => $status,
                 'ip'               => $faker->ipv4,
                 'created_at'       => $now,
                 'updated_at'       => $now,

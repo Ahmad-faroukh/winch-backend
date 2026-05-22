@@ -13,6 +13,7 @@ interface OrderContract
     public function listOrders(
         ?string $status = null,
         ?string $driverId = null,
+        ?string $orderStatus = null,
         int     $perPage = 20
     ): CursorPaginator;
 

@@ -8,9 +8,5 @@ interface DriverContract
 
     public function findByIdOrFail(int $id): object;
 
-    public function findNearestAvailableDriver(float $latitude, float $longitude): ?array;
-
-    public function getAvailableDrivers(): array;
-
-    public function update(int $id, array $data): bool;
+    public function listDriversForSelect(): array;
 }

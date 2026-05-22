@@ -19,18 +19,31 @@ class OrderService implements OrderContract
     public function listOrders(
         ?string $status = null,
         ?string $driverId = null,
+        ?string $orderStatus = null,
         int     $perPage = 20
     ): CursorPaginator
     {
 
         return Order::query()
+            ->select([
+                'orders.id',
+                'orders.driver_id',
+                'orders.orderStatus',
+                'orders.pickupLocation',
+                'orders.dropoffLocation',
+                'drivers.name as driver_name',
+            ])
+            ->leftJoin('drivers', 'drivers.id', '=', 'orders.driver_id')
             ->when($status, function ($query) use ($status) {
-                $query->where('orderStatus', $status);
+                $query->where('orders.orderStatus', $status);
             })
             ->when($driverId, function ($query) use ($driverId) {
-                $query->where('driver_id', $driverId);
+                $query->where('orders.driver_id', $driverId);
             })
-            ->orderBy('id', 'desc')
+            ->when($orderStatus, function ($query) use ($orderStatus) {
+                $query->where('orders.orderStatus', $orderStatus);
+            })
+            ->orderBy('orders.id', 'desc')
             ->cursorPaginate($perPage);
     }
 
