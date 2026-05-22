@@ -1,0 +1,93 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+
+// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Faker\Factory as Faker;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        User::query()->updateOrCreate(
+            [
+                'name'     => 'admin',
+                'email'    => 'admin@app.com',
+                'password' => '$2y$10$0lD34bfcf2jZl4fHH7SZvO6.KIo1alVG1/yQTcnFJfy/y0cA8oUg2'
+            ],
+            [
+                'name'     => 'admin',
+                'email'    => 'admin@app.com',
+                'password' => '$2y$10$0lD34bfcf2jZl4fHH7SZvO6.KIo1alVG1/yQTcnFJfy/y0cA8oUg2'
+            ]);
+
+        $faker = Faker::create();
+
+        $numClients = 10;
+        $numDrivers = 5;
+        $numOrders  = 30;
+
+        $clients = [];
+        $now     = now();
+        for ($i = 0; $i < $numClients; $i++) {
+            $clients[] = [
+                'name'       => $faker->name,
+                'phone'      => $faker->unique()->phoneNumber,
+                'email'      => $faker->unique()->safeEmail,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        DB::table('clients')->insert($clients);
+
+        $drivers = [];
+        for ($i = 0; $i < $numDrivers; $i++) {
+            $drivers[] = [
+                'name'       => $faker->name,
+                'email'      => $faker->unique()->safeEmail,
+                'active'     => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        DB::table('drivers')->insert($drivers);
+
+        $clientIds = DB::table('clients')->pluck('id')->all();
+        $driverIds = DB::table('drivers')->pluck('id')->all();
+
+        $statuses = ['pending', 'in_transit', 'completed', 'cancelled'];
+
+        // Create orders
+        $orders = [];
+        for ($i = 0; $i < $numOrders; $i++) {
+            $hasDropoff = $faker->boolean(85); // most orders have dropoff
+            $pickupLat  = (float)$faker->latitude;
+            $pickupLng  = (float)$faker->longitude;
+            $dropoffLat = $hasDropoff ? (float)$faker->latitude : null;
+            $dropoffLng = $hasDropoff ? (float)$faker->longitude : null;
+
+            $orders[] = [
+                'driver_id'        => $faker->randomElement($driverIds),
+                'client_id'        => $faker->randomElement($clientIds),
+                'pickupLatitude'   => $pickupLat,
+                'pickupLongitude'  => $pickupLng,
+                'pickupLocation'   => $faker->address,
+                'dropoffLatitude'  => $dropoffLat,
+                'dropoffLongitude' => $dropoffLng,
+                'dropoffLocation'  => $hasDropoff ? $faker->address : null,
+                'orderStatus'      => $faker->randomElement($statuses),
+                'created_at'       => $now,
+                'updated_at'       => $now,
+            ];
+        }
+
+        DB::table('orders')->insert($orders);
+    }
+}
