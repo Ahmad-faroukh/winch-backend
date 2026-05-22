@@ -2,14 +2,37 @@
 
 namespace App\Presentations\ControllPanel\Controllers;
 
+use App\Domains\Order\Contracts\OrderContract;
 use App\Domains\Order\DataTransferObjects\CreateOrderDTO;
 use App\Domains\Order\Jobs\CreateOrderJob;
 use App\Presentations\ControllPanel\Requests\CreateOrderRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class OrdersController extends Controller
 {
+    public function __construct(
+        protected OrderContract $orders
+    )
+    {
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $status   = $request->get('status');
+        $driverId = $request->get('driverId');
+        $perPage  = $request->get('perPage', 20);
+
+        $orders = $this->orders->listOrders(
+            $status,
+            $driverId,
+            $perPage
+        );
+
+        return response()->json($orders);
+    }
+
     public function store(CreateOrderRequest $request): JsonResponse
     {
         $dto = new CreateOrderDTO(
@@ -30,5 +53,22 @@ class OrdersController extends Controller
             'message' => 'Order creation queued.',
             'data'    => $dto->toArray(),
         ], 202);
+    }
+
+    public function assignOrder(int $id): JsonResponse
+    {
+        $result = $this->orders->assignOrder($id);
+
+        if (!$result) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Failed to assign order.',
+            ], 400);
+        }
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Order assigned successfully.',
+        ]);
     }
 }

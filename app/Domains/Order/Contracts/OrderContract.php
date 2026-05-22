@@ -4,10 +4,17 @@ namespace App\Domains\Order\Contracts;
 
 use App\Domains\Order\DataTransferObjects\CreateOrderDTO;
 use App\Domains\Order\Models\Entities\Order;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 
 interface OrderContract
 {
     public function findById(int $id): ?object;
+
+    public function listOrders(
+        ?string $status = null,
+        ?string $driverId = null,
+        int     $perPage = 20
+    ): CursorPaginator;
 
     public function create(
         CreateOrderDTO $data
@@ -15,7 +22,6 @@ interface OrderContract
 
     public function update(int $id, CreateOrderDTO $data): bool;
 
-    public function assignOrder(int $orderId, int $driverId): bool;
+    public function assignOrder(int $orderId): bool;
 
-    public function getUnassignedOrders(int $limit = 10): array;
 }

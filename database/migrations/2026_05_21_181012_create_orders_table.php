@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,13 +12,13 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('driver_id')->nullable();
+            $table->unsignedBigInteger('driver_id')->nullable()->index();
             $table->unsignedBigInteger('client_id');
             $table->float('pickupLatitude');
             $table->float('pickupLongitude');
-            $table->string('pickupLocation');
-            $table->float('dropoffLatitude')->nullable();
-            $table->float('dropoffLongitude')->nullable();
+            $table->string('pickupLocation')->nullable();
+            $table->float('dropoffLatitude');
+            $table->float('dropoffLongitude');
             $table->string('dropoffLocation')->nullable();
             $table->string('orderStatus')->index();
             $table->string('ip');

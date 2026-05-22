@@ -16,6 +16,9 @@ Route::get('/test', function () {
 Route::post('cp/orders', [OrdersController::class, 'store'])
     ->middleware([ThrottleValidRequestsMiddleware::class, BlockSpamAttacksMiddleware::class]);
 
+Route::get('cp/orders', [OrdersController::class, 'index']);
+Route::post('cp/orders/{id}/assign', [OrdersController::class, 'assignOrder']);
+
 
 //Route::middleware('auth:sanctum')->group(function () {
 //

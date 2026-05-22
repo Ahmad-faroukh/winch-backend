@@ -2,7 +2,7 @@
 
 namespace App\Domains\Driver\Contracts;
 
-interface DriverRepositoryContract
+interface DriverContract
 {
     public function findById(int $id): ?object;
 

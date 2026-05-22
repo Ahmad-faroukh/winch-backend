@@ -50,11 +50,13 @@ class DatabaseSeeder extends Seeder
         $drivers = [];
         for ($i = 0; $i < $numDrivers; $i++) {
             $drivers[] = [
-                'name'       => $faker->name,
-                'email'      => $faker->unique()->safeEmail,
-                'active'     => true,
-                'created_at' => $now,
-                'updated_at' => $now,
+                'name'             => $faker->name,
+                'email'            => $faker->unique()->safeEmail,
+                'active'           => true,
+                'currentLatitude'  => $faker->latitude,
+                'currentLongitude' => $faker->longitude,
+                'created_at'       => $now,
+                'updated_at'       => $now,
             ];
         }
         DB::table('drivers')->insert($drivers);
@@ -67,11 +69,10 @@ class DatabaseSeeder extends Seeder
         // Create orders
         $orders = [];
         for ($i = 0; $i < $numOrders; $i++) {
-            $hasDropoff = $faker->boolean(85); // most orders have dropoff
             $pickupLat  = (float)$faker->latitude;
             $pickupLng  = (float)$faker->longitude;
-            $dropoffLat = $hasDropoff ? (float)$faker->latitude : null;
-            $dropoffLng = $hasDropoff ? (float)$faker->longitude : null;
+            $dropoffLat = (float)$faker->latitude;
+            $dropoffLng = (float)$faker->longitude;
 
             $orders[] = [
                 'driver_id'        => $faker->randomElement($driverIds),
@@ -81,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'pickupLocation'   => $faker->address,
                 'dropoffLatitude'  => $dropoffLat,
                 'dropoffLongitude' => $dropoffLng,
-                'dropoffLocation'  => $hasDropoff ? $faker->address : null,
+                'dropoffLocation'  => $faker->address,
                 'orderStatus'      => $faker->randomElement($statuses),
                 'ip'               => $faker->ipv4,
                 'created_at'       => $now,

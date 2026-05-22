@@ -2,10 +2,10 @@
 
 namespace App\Domains\Driver\Services;
 
-use App\Domains\Driver\Contracts\DriverRepositoryContract;
+use App\Domains\Driver\Contracts\DriverContract;
 use App\Domains\Driver\Models\Entities\Driver;
 
-class DriverService implements DriverRepositoryContract
+class DriverService implements DriverContract
 {
     public function findById(int $id): ?object
     {

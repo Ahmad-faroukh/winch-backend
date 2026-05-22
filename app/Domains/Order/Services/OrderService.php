@@ -2,15 +2,36 @@
 
 namespace App\Domains\Order\Services;
 
+use App\Domains\Driver\Models\Entities\Driver;
 use App\Domains\Order\Contracts\OrderContract;
 use App\Domains\Order\DataTransferObjects\CreateOrderDTO;
 use App\Domains\Order\Models\Entities\Order;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Support\Facades\DB;
 
 class OrderService implements OrderContract
 {
     public function findById(int $id): ?object
     {
         return Order::find($id);
+    }
+
+    public function listOrders(
+        ?string $status = null,
+        ?string $driverId = null,
+        int     $perPage = 20
+    ): CursorPaginator
+    {
+
+        return Order::query()
+            ->when($status, function ($query) use ($status) {
+                $query->where('orderStatus', $status);
+            })
+            ->when($driverId, function ($query) use ($driverId) {
+                $query->where('driver_id', $driverId);
+            })
+            ->orderBy('id', 'desc')
+            ->cursorPaginate($perPage);
     }
 
     public function save(array $data): bool
@@ -61,23 +82,69 @@ class OrderService implements OrderContract
         return $order->save();
     }
 
-    public function assignOrder(int $orderId, int $driverId): bool
+    /**
+     * @throws \Throwable
+     */
+    public function assignOrder(int $orderId): bool
     {
-        $order = $this->findById($orderId);
+        return DB::transaction(function () use ($orderId) {
 
-        if (!$order) {
-            return false;
-        }
+            //to prevent two orders selecting the same driver at the same time
+            $order = Order::query()
+                ->lockForUpdate()
+                ->find($orderId);
 
-        $order->driver_id = $driverId;
-        return $order->save();
+            if (!$order) {
+                return false;
+            }
+
+            // already assigned
+            if ($order->driver_id) {
+                return false;
+            }
+
+            // nearest AVAILABLE driver only
+            $driver = Driver::query()
+                ->where('active', true)
+                ->where('is_available', true)
+                ->whereNotNull('currentLatitude')
+                ->whereNotNull('currentLongitude')
+                ->selectRaw("
+                drivers.*,
+                (
+                    6371 * acos(
+                        cos(radians(?))
+                        * cos(radians(currentLatitude))
+                        * cos(radians(currentLongitude) - radians(?))
+                        + sin(radians(?))
+                        * sin(radians(currentLatitude))
+                    )
+                ) AS distance
+            ", [
+                    $order->pickupLatitude,
+                    $order->pickupLongitude,
+                    $order->pickupLatitude,
+                ])
+                ->orderBy('distance')
+                ->lockForUpdate()
+                ->first();
+
+            if (!$driver) {
+                return false;
+            }
+
+            // assign order
+            $order->driver_id   = $driver->id;
+            $order->orderStatus = 'assigned';
+
+            $order->save();
+
+            // mark driver unavailable
+            $driver->is_available = false;
+            $driver->save();
+
+            return true;
+        });
     }
 
-    public function getUnassignedOrders(int $limit = 10): array
-    {
-        return Order::where('orderStatus', 'pending')
-            ->limit($limit)
-            ->get()
-            ->toArray();
-    }
 }

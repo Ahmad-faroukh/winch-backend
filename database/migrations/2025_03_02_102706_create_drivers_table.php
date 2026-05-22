@@ -14,7 +14,10 @@ return new class extends Migration {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->boolean('active')->default(true);
+            $table->boolean('active')->default(true)->index();
+            $table->float('currentLatitude')->nullable();
+            $table->float('currentLongitude')->nullable();
+            $table->boolean('is_available')->default(true)->index();
             $table->timestamps();
         });
     }
